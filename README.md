@@ -37,7 +37,7 @@ flowchart LR
     D --> K[skills + link check]
     K --> DB[(Postgres on Neon)]
     DB --> W[Next.js app on Vercel<br/>feed, Today, tracker, profile]
-    D -. scored against .-> G[gold set<br/>300 hand-labelled postings]
+    D -. scored against .-> G[gold set<br/>330 hand-labelled postings]
 ```
 
 - **Collect** polls each job board politely (per-host pacing, stop on 429) and stores the raw posting.
@@ -47,7 +47,7 @@ flowchart LR
   app only reads them.
 - **Skills** (`config/skills.yaml`) are matched in each posting and in your profile with the same dictionary;
   the score explains matched and missing skills.
-- **The gold set** (`etl/fixtures/gold`) is 300 real postings labelled by hand. `python -m etl.run eval` scores
+- **The gold set** (`etl/fixtures/gold`) is 330 real postings labelled by hand. `python -m etl.run eval` scores
   the pipeline against them, and CI fails if precision on what is shown drops below 95%.
 - **Privacy**: a profile and a tracker belong to one person. Every personal query filters on the signed-in user,
   and `web/tests/privacy` proves that user A never sees user B's data.
@@ -58,7 +58,7 @@ More detail: [`docs/architecture.md`](docs/architecture.md) and [`docs/data-mode
 
 | Source | How | Notes |
 |---|---|---|
-| ~120 company boards | Greenhouse, Lever, Ashby (and a few others) public job APIs | Mostly global companies; few are open to India, so India-heavy companies are added over time with `python -m etl.run discover "Company"` |
+| 117 company job boards polled (2026-12-06) | Greenhouse, Lever, Ashby (and a few others) public job APIs | Mostly global companies; few are open to India, so India-heavy companies are added over time with `python -m etl.run discover "Company"` |
 | Himalayas | Public search API, one saved query (India, entry level, full-time, remote) | Shown as "via Himalayas". An empty country list is treated as silence, not "worldwide", because 4 of 17 such jobs were wrong in a hand check |
 
 Sources that need a personal login are not scraped. See [`NOTICE`](NOTICE) for attributions and terms.
@@ -110,8 +110,14 @@ safe to run twice.
   Vercel Hobby and the AI providers' free rate limits are enough for a handful of testers, not for a public launch.
 - **The AI step** reads job text only. Résumés go to Groq or NVIDIA once, are not stored, and are checked against
   the résumé itself before anything fills your profile.
-- **Not built yet**: semantic (embedding) matching, email-based tracker updates (needs Google OAuth for the inbox),
+- **Not built yet**: resume and cover-letter tailoring (planned for a later phase), semantic (embedding) matching, email-based tracker updates (needs Google OAuth for the inbox),
   and a measured Lighthouse pass. Matching today uses the skills dictionary, role family, level, place and freshness.
+
+## How this was built
+
+Job tools are everywhere and many charge to tailor a resume or cover letter. I already pay for an AI subscription, so I built this myself as a proof of concept. Building it also teaches me the parts of the stack I haven't learned yet. If it helps me get a job, I'll count it a success.
+
+I acted as the product manager and Claude Code was my developer. I came up with the idea, set the rules for which jobs are shown, and made the other product decisions. I did the data analyst part myself, including hand-labelling the test postings that the pipeline is scored against. Claude Code wrote the code. Resume and cover-letter tailoring is planned for a later phase and is not built yet.
 
 ## License
 

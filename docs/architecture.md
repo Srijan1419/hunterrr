@@ -20,7 +20,7 @@ flowchart TB
     HEALTH --> DB
     DB --> WEB["Next.js on Vercel"]
     WEB --> DB
-    GOLD["gold set: 300 hand-labelled postings"] --> CI
+    GOLD["gold set: 330 hand-labelled postings"] --> CI
 ```
 
 ## The pipeline, step by step
