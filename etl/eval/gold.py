@@ -2,7 +2,7 @@
 
     python -m etl.run eval
 
-The gold set (`etl/fixtures/gold/`) is 200 real postings from public boards. Their labels were written by
+The gold set (`etl/fixtures/gold/`) is 330 real postings from public boards. Their labels were written by
 READING the posting text, never by running the extractor, so the score is not circular. For every posting the
 chain is the production one (extraction ladder, rules only, no AI -> stored-column mapping -> decisions), so a
 rule change that hurts real postings shows up here and fails the build.
