@@ -1,6 +1,6 @@
 # Hunterrr
 
-**Live: https://hunterrr.vercel.app** (invite-only) · **Source: https://github.com/Srijan1419/hunterrr**
+**Live: https://hunterrr.vercel.app** (invite-only) · **Public demo with sample data: https://hunterrr.vercel.app/demo** · **Source: https://github.com/Srijan1419/hunterrr**
 
 **An early-career basecamp for Indian freshers.** Hunterrr finds remote, full-time, entry-level jobs
 that a person in India can actually take, tells you why each one is on your list, ranks them against

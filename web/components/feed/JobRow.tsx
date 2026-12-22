@@ -32,7 +32,8 @@ export function initials(name: string | null): string {
 }
 
 /** One posting in the feed. Chips only appear for facts the posting states; nothing is guessed. */
-export function JobRow({ row, now, saved = false }: { row: FeedRow; now?: Date; saved?: boolean }) {
+/** `demo` renders a sample job: no detail link, no apply link and no Save button (the public demo has no session). */
+export function JobRow({ row, now, saved = false, demo = false }: { row: FeedRow; now?: Date; saved?: boolean; demo?: boolean }) {
   const pay = formatPay(row);
   const eligibility = formatEligibility(row);
   const location = formatLocation(row);
@@ -40,14 +41,14 @@ export function JobRow({ row, now, saved = false }: { row: FeedRow; now?: Date; 
   // Matched and missing skills, visible without opening the breakdown (the feed is for scanning).
   const skillsNote = row.match && !row.match.blocked ? row.match.parts.find((p) => p.key === "skills")?.note ?? null : null;
   const ageHours = row.postedAt ? ((now ?? new Date()).getTime() - new Date(row.postedAt).getTime()) / 3_600_000 : null;
-  const fresh = ageHours !== null && ageHours >= 0 && ageHours <= 48 && (row.match?.bucket === "strong" || row.match?.bucket === "worth");
+  const fresh = !demo && ageHours !== null && ageHours >= 0 && ageHours <= 48 && (row.match?.bucket === "strong" || row.match?.bucket === "worth");
 
   return (
     <li className={styles.row}>
       <span className={styles.mark} aria-hidden="true">{initials(row.companyName)}</span>
       <div className={styles.main}>
         <h2 className={styles.jobTitle}>
-          <Link href={`/jobs/${row.id}`} className={styles.titleLink} data-job-link>{row.title}</Link>
+          {demo ? row.title : <Link href={`/jobs/${row.id}`} className={styles.titleLink} data-job-link>{row.title}</Link>}
         </h2>
         <div className={styles.meta}>
           {row.companyName ? <span>{row.companyName}</span> : null}
@@ -96,7 +97,9 @@ export function JobRow({ row, now, saved = false }: { row: FeedRow; now?: Date; 
         {pay ? <span className={styles.pay}>{pay}</span> : null}
         {posted ? <span className={styles.posted}>{posted}</span> : null}
         <div className={styles.actions}>
-        {row.applyUrl ? (
+        {demo ? (
+          <span className={styles.noApply}>Sample job</span>
+        ) : row.applyUrl ? (
           <a
             className={styles.apply}
             href={row.applyUrl}
@@ -109,7 +112,7 @@ export function JobRow({ row, now, saved = false }: { row: FeedRow; now?: Date; 
         ) : (
           <span className={styles.noApply}>No apply link</span>
         )}
-        <SaveButton postingId={row.id} saved={saved} />
+        {demo ? null : <SaveButton postingId={row.id} saved={saved} />}
         </div>
       </div>
     </li>
